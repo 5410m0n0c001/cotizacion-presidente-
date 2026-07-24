@@ -124,7 +124,7 @@ def build_header(story, s, format_type):
         Paragraph(f"<b>Fecha de Emisión:</b> {today.strftime('%d / %m / %Y')}", s['body']),
         Paragraph(f"<b>Validez de Cotización:</b> {valid.strftime('%d / %m / %Y')} (15 días)", s['body']),
         Paragraph("<b>Coordinadores:</b> Richard Hernández &amp; Jessy Sandoval", s['body']),
-        Paragraph("<b>Capacidad:</b> 200 Px (Tornamesa 120 Px)", s['body_bold']),
+        Paragraph("<b>Capacidad:</b> 200 Px (Tornamesa 100 Px)", s['body_bold']),
     ]
     
     rows = [[meta_l[i] if i < len(meta_l) else Paragraph("", s['body']),
@@ -185,10 +185,10 @@ def build_package_desc(story, s):
     desc_style = ParagraphStyle('desc', parent=s['body'], fontSize=9, leading=13.5, spaceAfter=2)
     
     package_elements = [
-        ("Servicio Operativo y de Barra", "Cuerpo de 10 meseros profesionales uniformados y 2 personas dedicadas a barra profesional, encargados del montaje de mesas, atención fluida de mezcladores/alimentos durante 5 horas y desmontaje del evento."),
+        ("Servicio Operativo y de Barra", "Cuerpo de 10 meseros profesionales uniformados y 2 personas dedicadas a barra profesional, encargados del montaje de mesas, atención continua durante 5 horas y desmontaje del evento."),
         ("Montaje y Lencería", "Vestido elegante de 20 mesas con mantelería de tela fina en tono beige de gala y caminos de mesa decorativos en tono rosa palo coordinados."),
         ("Loza Completa", "Montaje básico por cada uno de los 200 invitados, el cual incluye plato ancho, cubertería fina (tenedor y cuchillo de acero inoxidable), vaso cubero de vidrio y servilleta de tela de gala."),
-        ("Alimentos (Tornamesa)", "Servicio de tornafiesta al cierre del evento consistente en 120 porciones calientes de chilaquiles tradicionales preparados con crema, queso y cebolla servidos en chafing dishes.")
+        ("Alimentos (Tornamesa)", "Servicio de tornafiesta al cierre del evento consistente en 100 porciones calientes de chilaquiles tradicionales preparados con crema, queso y cebolla servidos en chafing dishes.")
     ]
     
     for title, text in package_elements:
@@ -261,7 +261,7 @@ def build_totals_and_sig(story, s, total_val):
     story.append(Paragraph("«Hacemos de tu celebración un recuerdo eterno. El arte de servir, hecho realidad.»", s['phrase']))
 
 # ── Generador General de PDFs ─────────────────────────────────
-def build_pdf_document(filename, version_mode):
+def build_pdf_document(filename, version_mode, total_val):
     # Definir rutas
     ws_path = os.path.join(project_dir, filename)
     art_path = os.path.join(artifact_dir, filename)
@@ -279,7 +279,7 @@ def build_pdf_document(filename, version_mode):
             story.append(HRFlowable(width="100%", thickness=1, color=s['GOLD'], spaceAfter=8))
             build_items_table(story, s, items_desglose)
             story.append(Spacer(1, 6))
-            build_totals_and_sig(story, s, 15580.0)
+            build_totals_and_sig(story, s, total_val)
             
         elif version_mode == "paquete":
             build_header(story, s, "Versión en Paquete (Inversión Unificada)")
@@ -288,7 +288,7 @@ def build_pdf_document(filename, version_mode):
             story.append(HRFlowable(width="100%", thickness=1, color=s['GOLD'], spaceAfter=8))
             build_package_desc(story, s)
             story.append(Spacer(1, 6))
-            build_totals_and_sig(story, s, 15580.0)
+            build_totals_and_sig(story, s, total_val)
             
         elif version_mode == "consolidada":
             # Página 1: Versión Desglosada
@@ -298,7 +298,7 @@ def build_pdf_document(filename, version_mode):
             story.append(HRFlowable(width="100%", thickness=1, color=s['GOLD'], spaceAfter=8))
             build_items_table(story, s, items_desglose)
             story.append(Spacer(1, 6))
-            build_totals_and_sig(story, s, 15580.0)
+            build_totals_and_sig(story, s, total_val)
             
             # Salto de página
             story.append(PageBreak())
@@ -310,7 +310,7 @@ def build_pdf_document(filename, version_mode):
             story.append(HRFlowable(width="100%", thickness=1, color=s['GOLD'], spaceAfter=8))
             build_package_desc(story, s)
             story.append(Spacer(1, 6))
-            build_totals_and_sig(story, s, 15580.0)
+            build_totals_and_sig(story, s, total_val)
             
         doc.build(story, canvasmaker=BrandedCanvas)
     print(f"Archivo compilado en local y artefactos: {filename}")
@@ -350,13 +350,13 @@ items_desglose = [
         "cant": "20 pzas",
         "unit": 25.0,
         "total": 500.0,
-        "descripcion": "Caminos decorativos de mesa en tela suave tono rosa palo."
+        "descripcion": "Caminos de mesa decorativos en tela suave tono rosa palo."
     },
     {
         "concepto": "Alimentos (Tornamesa)",
-        "cant": "120 porciones",
+        "cant": "100 porciones",
         "unit": 39.0,
-        "total": 4680.0,
+        "total": 3900.0,
         "descripcion": "Porciones calientes de chilaquiles tradicionales preparados con crema, queso y cebolla."
     }
 ]
@@ -368,7 +368,7 @@ if __name__ == '__main__':
         if not os.path.exists(d):
             os.makedirs(d)
             
-    build_pdf_document("cotizacion_desglosada.pdf", "desglosada")
-    build_pdf_document("cotizacion_paquete.pdf", "paquete")
-    build_pdf_document("cotizacion_consolidada.pdf", "consolidada")
-    print("Fase 1 completada con éxito. Todos los PDFs del nuevo presupuesto están en línea.")
+    build_pdf_document("cotizacion_desglosada.pdf", "desglosada", 14800.0)
+    build_pdf_document("cotizacion_paquete.pdf", "paquete", 14800.0)
+    build_pdf_document("cotizacion_consolidada.pdf", "consolidada", 14800.0)
+    print("PDFs actualizados correctamente para 100 personas de tornafiesta. Total: $14,800.00.")
