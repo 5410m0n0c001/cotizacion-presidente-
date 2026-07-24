@@ -61,7 +61,20 @@
             visibility: hidden;
         }
 
+        #preloader video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.35;
+            z-index: 1;
+        }
+
         .preloader-overlay {
+            position: relative;
+            z-index: 2;
             text-align: center;
             width: 90%;
             max-width: 480px;
@@ -74,11 +87,12 @@
         }
 
         .preloader-logo {
-            width: 70px;
-            height: 70px;
+            width: 80px;
+            height: 80px;
             margin-bottom: 20px;
             border-radius: 50%;
             border: 2px solid var(--gold-accent);
+            object-fit: cover;
         }
 
         .preloader-title {
@@ -126,7 +140,7 @@
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            background: url('../image_bank/cristaleria.jpg') center/cover no-repeat;
+            background: url('assets/images/hero.png') center/cover no-repeat;
         }
 
         .hero::before {
@@ -1064,22 +1078,29 @@
             .col-total { width: 10%; }
         }
 
-        /* ══ PRINT STYLES ══ */
+        /* ══ ESTILOS DE IMPRESIÓN COMPLETA (PDF DE 3 PÁGINAS) ══ */
         @media print {
+            /* Ocultar elementos web interactivos */
             #preloader, .tabs-container, .pdf-section, .kit-buttons, .cta-container, 
-            audio, .audio-toggle, .pub-section, .kit-section, .complementos-section {
+            audio, .audio-toggle, .pub-section, .kit-section, .complementos-section,
+            .includes-grid, .include-item, .include-img-container, .venue-info-grid, 
+            .venue-logo-wrap, footer, header {
                 display: none !important;
             }
+
             body {
                 background: white !important;
                 font-size: 9pt;
                 color: #000;
+                font-family: var(--font-sans);
             }
+
             .container {
                 margin: 0 !important;
                 padding: 0 !important;
                 max-width: 100% !important;
             }
+
             .quote-card {
                 box-shadow: none !important;
                 padding: 0 !important;
@@ -1087,139 +1108,221 @@
                 margin: 0 !important;
                 border-radius: 0 !important;
             }
-            .hero {
-                height: 120px !important;
-                min-height: auto !important;
-                background: none !important;
-                border-bottom: 2px solid var(--primary-pink);
+
+            /* Mostrar TODAS las cotizaciones una tras otra en impresión */
+            .tab-content {
+                display: block !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                /* Salto de página antes de cada cotización individual */
+                page-break-before: always !important;
+                break-before: page !important;
+                margin-top: 0 !important;
+                padding-top: 20px !important;
             }
-            .hero::before { display: none !important; }
-            .hero-content {
-                color: var(--primary-dark) !important;
-                padding: 0 !important;
-                margin: 0 auto !important;
-                text-align: left !important;
+
+            /* La primera cotización no requiere salto inicial si no se muestra el hero */
+            #tab-bautizo {
+                page-break-before: avoid !important;
+                break-before: avoid !important;
+                padding-top: 0 !important;
             }
-            .hero-eyebrow { color: var(--gold-accent) !important; }
-            .hero h1 {
-                font-size: 22pt !important;
+
+            /* Crear un encabezado artificial para cada cotización en impresión */
+            .tab-content::before {
+                content: "";
+                display: block;
+                height: 12px;
+                background-color: var(--primary-pink);
+                margin-bottom: 20px;
+            }
+
+            /* Título y detalles simplificados de la cotización */
+            .header-info {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: flex-start !important;
+                border-bottom: 1.5px solid var(--gold-accent) !important;
+                padding-bottom: 12px !important;
+                margin-bottom: 20px !important;
+            }
+
+            .header-main h2 {
+                font-size: 16pt !important;
                 color: var(--primary-pink) !important;
-                text-shadow: none !important;
+                font-weight: bold !important;
+                font-family: var(--font-serif) !important;
+            }
+
+            .header-main p {
+                font-size: 8pt !important;
+                color: var(--gray-text) !important;
+                margin-top: 3px !important;
+            }
+
+            .badge-event {
+                display: none !important;
+            }
+
+            /* Cajas de resumen */
+            .summary-boxes {
+                display: flex !important;
+                gap: 8px !important;
+            }
+
+            .info-box {
+                border: 1px solid var(--beige) !important;
+                background: #FDFCFB !important;
+                padding: 6px 10px !important;
+                min-width: 80px !important;
+                text-align: center !important;
+                border-radius: 8px !important;
+            }
+
+            .info-box span {
+                font-size: 6pt !important;
                 margin-bottom: 2px !important;
             }
-            .hero-sub {
-                font-size: 9pt !important;
-                color: var(--gray-text) !important;
-            }
-            .header-info {
-                margin-top: 20px !important;
-                border-bottom: 1px solid #ccc !important;
-                padding-bottom: 15px !important;
-            }
-            .header-main h2 {
-                font-size: 18pt !important;
-                color: var(--primary-dark) !important;
-            }
-            .summary-boxes {
-                margin-top: 10px !important;
-            }
-            .info-box {
-                border: 1px solid #ccc !important;
-                background: #f9f9f9 !important;
-                padding: 8px 12px !important;
-            }
+
             .info-box strong {
-                font-size: 11pt !important;
+                font-size: 10pt !important;
             }
+
+            /* Tablas de precios limpias */
             .pricing-table-container {
-                border: 1px solid #ccc !important;
+                border: 1px solid #ddd !important;
                 border-radius: 0 !important;
                 margin-top: 15px !important;
+                margin-bottom: 20px !important;
             }
+
             .pricing-table th {
-                background: var(--primary-pink) !important;
+                background-color: var(--primary-pink) !important;
                 color: white !important;
-                padding: 8px 10px !important;
+                padding: 8px 12px !important;
                 font-size: 8pt !important;
+                text-transform: uppercase !important;
             }
+
             .pricing-table td {
-                padding: 8px 10px !important;
+                padding: 8px 12px !important;
                 border-bottom: 1px solid #eee !important;
                 font-size: 8pt !important;
             }
+
             .pricing-table tr:nth-child(even) {
-                background: #fcfcfc !important;
+                background-color: #fafafa !important;
             }
+
+            /* Sección de Inversión */
             .pricing-section {
-                background: #f9f9f9 !important;
+                background: #FAF8F6 !important;
                 color: var(--primary-dark) !important;
-                border: 1px solid #ccc !important;
+                border: 1px solid var(--beige) !important;
                 padding: 20px !important;
-                margin-top: 20px !important;
-                border-radius: 0 !important;
+                margin-top: 15px !important;
+                border-radius: 12px !important;
                 box-shadow: none !important;
+                text-align: right !important;
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
+
             .pricing-section h3 {
                 color: var(--gold-accent) !important;
-                font-size: 10pt !important;
+                font-size: 9pt !important;
+                text-align: right !important;
+                margin-bottom: 0 !important;
             }
+
             .price-hero {
                 color: var(--primary-pink) !important;
-                font-size: 26pt !important;
-                margin: 5px 0 !important;
+                font-size: 24pt !important;
+                margin: 2px 0 !important;
+                text-align: right !important;
             }
+
             .price-hero sup {
                 color: var(--gold-accent) !important;
-                font-size: 12pt !important;
+                font-size: 11pt !important;
             }
+
             .price-label {
                 color: var(--gray-text) !important;
-                font-size: 8pt !important;
-                margin-bottom: 10px !important;
+                font-size: 7.5pt !important;
+                margin-bottom: 5px !important;
+                text-align: right !important;
             }
+
             .price-details-grid {
-                display: none !important; /* Ocultar detalles oscuros en print */
+                display: none !important;
             }
+
             .price-note {
                 color: var(--gray-text) !important;
                 font-size: 7pt !important;
+                text-align: right !important;
+                margin-top: 5px !important;
             }
-            .venue-info-grid, .includes-grid, .notes-section {
+
+            /* Sección de Notas y Firmas */
+            .notes-section {
+                border: 1px solid var(--beige) !important;
+                background: white !important;
+                padding: 12px 15px !important;
+                border-radius: 12px !important;
+                margin-top: 15px !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
-            .include-item {
-                border: 1px solid #eee !important;
-                box-shadow: none !important;
-            }
-            .include-img-container {
-                height: 100px !important;
-            }
-            .notes-section {
-                border: 1px solid #ccc !important;
-                background: white !important;
-                padding: 15px !important;
-                border-radius: 0 !important;
-                margin-top: 15px !important;
-            }
+
             .notes-section h3 {
-                font-size: 11pt !important;
+                font-size: 9.5pt !important;
+                margin-bottom: 8px !important;
+                color: var(--primary-dark) !important;
             }
+
             .notes-section li {
                 font-size: 7.5pt !important;
+                line-height: 1.4 !important;
+                margin-bottom: 4px !important;
             }
+
+            .quote-phrase {
+                font-size: 8.5pt !important;
+                margin-top: 8px !important;
+            }
+
+            /* Agregar las firmas del staff al pie de cada cotización en impresión */
+            .print-signatures {
+                display: table !important;
+                width: 100% !important;
+                margin-top: 25px !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            .print-sig-col {
+                display: table-cell !important;
+                width: 50% !important;
+                text-align: center !important;
+                font-size: 8pt !important;
+            }
+
+            .print-sig-line {
+                width: 180px !important;
+                border-bottom: 1px solid #999 !important;
+                margin: 0 auto 5px auto !important;
+            }
+
             @page {
-                margin: 1.5cm 1.2cm;
+                margin: 1.2cm 1cm;
             }
-            /* Mostrar solo la pestaña activa al imprimir */
-            .tab-content {
-                display: none !important;
-            }
-            .tab-content.active {
-                display: block !important;
-            }
+        }
+
+        /* Firmas para impresión (por defecto ocultas en web) */
+        .print-signatures {
+            display: none;
         }
     </style>
 </head>
@@ -1227,8 +1330,11 @@
 
     <!-- ══ PRELOADER E INTRO INTERACTIVA ══ -->
     <div id="preloader">
+        <video id="preloaderVideo" autoplay muted loop playsinline preload="auto">
+            <source src="assets/precarga.mp4" type="video/mp4">
+        </video>
         <div class="preloader-overlay">
-            <img class="preloader-logo" src="../assets/images/primaveralogo.jpg" alt="Logo Primavera" onerror="this.src='https://primaveraeventsgroup.com/wp-content/uploads/2024/02/cropped-logo-primavera.png'">
+            <img class="preloader-logo" src="assets/images/primaveralogo.jpg" alt="Logo Primavera" onerror="this.src='https://primaveraeventsgroup.com/wp-content/uploads/2024/02/cropped-logo-primavera.png'">
             <h2 class="preloader-title">Bienvenidos</h2>
             <p class="preloader-text">Estimados <strong>Richard Hernández & Jessica Sandoval</strong>,<br>les presentamos nuestra propuesta exclusiva para la celebración del Bautizo & Primer Añito en el Centro de Convenciones Presidente.</p>
             <button id="btnEnter" class="btn-enter">Ingresar a la Propuesta</button>
@@ -1237,8 +1343,7 @@
 
     <!-- ══ REPRODUCTOR DE AUDIO DE FONDO ══ -->
     <audio id="bgAudio" loop preload="auto">
-        <source src="../marcasonora.mp3" type="audio/mpeg">
-        <source src="https://5410m0n0c001.github.io/antonio-cotizacion/marcasonora.mp3" type="audio/mpeg">
+        <source src="assets/marcasonora.mp3" type="audio/mpeg">
     </audio>
 
     <button class="audio-toggle" id="audioToggle" title="Activar/Silenciar música">
@@ -1261,7 +1366,7 @@
             <!-- ══ LOGO DEL SALÓN ══ -->
             <div class="venue-logo-wrap">
                 <a href="https://primaveraeventsgroup.com/centro-de-convenciones-presidente/" target="_blank" title="Visitar sitio oficial del recinto">
-                    <img src="../assets/images/primaveralogo.jpg" alt="Centro de Convenciones Presidente Logo" onerror="this.src='https://primaveraeventsgroup.com/wp-content/uploads/2024/02/cropped-logo-primavera.png'">
+                    <img src="assets/images/logo_ccpresidente.png" alt="Centro de Convenciones Presidente Logo" onerror="this.src='assets/images/primaveralogo.jpg'">
                     <span>Recinto Oficial Asociado</span>
                 </a>
             </div>
@@ -1286,7 +1391,7 @@
                 <div class="header-info">
                     <div class="header-main">
                         <h2>Celebración de Bautizo</h2>
-                        <p>Una atmósfera elegante y sublime para celebrar el sacramento de tu bebé, rodeados de seres queridos con una atención de excelencia.</p>
+                        <p>Una atmósfera elegante y sublime para celebrar el sacramento de tu bebé, rodeados de seres queridos en un ambiente premium.</p>
                         <span class="badge-event">Servicio Individual</span>
                     </div>
                     <div class="summary-boxes">
@@ -1305,7 +1410,7 @@
                     </div>
                 </div>
 
-                <!-- Detalles del Recinto -->
+                <!-- Detalles del Recinto (Oculto en impresión) -->
                 <div class="venue-info-grid">
                     <div class="venue-info-card">
                         <i class="fas fa-map-marker-alt"></i>
@@ -1398,24 +1503,22 @@
                         $8,490.00<sup>MXN</sup>
                     </div>
                     <div class="price-label">Precios Netos • IVA aplicable solo en caso de facturación oficial</div>
-                    
-                    <div class="price-details-grid">
-                        <div class="price-detail-item">
-                            <i class="fas fa-check-circle"></i>
-                            <span>Incluye montaje y desmontaje puntual en el CC Presidente.</span>
-                        </div>
-                        <div class="price-detail-item">
-                            <i class="fas fa-info-circle"></i>
-                            <span>Supuesto 50/50: Reparto provisional sujeto a ajuste final de invitados.</span>
-                        </div>
-                        <div class="price-detail-item">
-                            <i class="fas fa-calendar-alt"></i>
-                            <span>Cotización válida por 15 días a partir de la emisión.</span>
-                        </div>
-                    </div>
-                    
                     <div class="price-note">
-                        * Contrato sujeto a las condiciones de servicio de Primavera Events Group.
+                        * Supuesto 50/50: Reparto de invitados y recursos provisional, sujeto a ajuste final de los anfitriones.
+                    </div>
+                </div>
+
+                <!-- Firmas para Impresión -->
+                <div class="print-signatures">
+                    <div class="print-sig-col">
+                        <div class="print-sig-line"></div>
+                        <strong>Richard Hernández</strong><br>
+                        <span>Director Creativo & Planner</span>
+                    </div>
+                    <div class="print-sig-col">
+                        <div class="print-sig-line"></div>
+                        <strong>Jessy Sandoval</strong><br>
+                        <span>Founder & Lead Planner</span>
                     </div>
                 </div>
             </div>
@@ -1427,7 +1530,7 @@
                 <div class="header-info">
                     <div class="header-main">
                         <h2>Primer Añito de Vida</h2>
-                        <p>Un ambiente alegre, tierno y festivo diseñado para celebrar los primeros 365 días de sonrisas y descubrimientos del miembro más pequeño de la familia.</p>
+                        <p>Un ambiente alegre, tierno y festivo diseñado para celebrar los primeros 365 días de sonrisas y descubrimientos del bebé.</p>
                         <span class="badge-event">Servicio Individual</span>
                     </div>
                     <div class="summary-boxes">
@@ -1539,24 +1642,22 @@
                         $8,490.00<sup>MXN</sup>
                     </div>
                     <div class="price-label">Precios Netos • IVA aplicable solo en caso de facturación oficial</div>
-                    
-                    <div class="price-details-grid">
-                        <div class="price-detail-item">
-                            <i class="fas fa-check-circle"></i>
-                            <span>Incluye montaje y desmontaje puntual en el CC Presidente.</span>
-                        </div>
-                        <div class="price-detail-item">
-                            <i class="fas fa-info-circle"></i>
-                            <span>Supuesto 50/50: Reparto provisional sujeto a ajuste final de invitados.</span>
-                        </div>
-                        <div class="price-detail-item">
-                            <i class="fas fa-calendar-alt"></i>
-                            <span>Cotización válida por 15 días a partir de la emisión.</span>
-                        </div>
-                    </div>
-                    
                     <div class="price-note">
-                        * Contrato sujeto a las condiciones de servicio de Primavera Events Group.
+                        * Supuesto 50/50: Reparto de invitados y recursos provisional, sujeto a ajuste final de los anfitriones.
+                    </div>
+                </div>
+
+                <!-- Firmas para Impresión -->
+                <div class="print-signatures">
+                    <div class="print-sig-col">
+                        <div class="print-sig-line"></div>
+                        <strong>Richard Hernández</strong><br>
+                        <span>Director Creativo & Planner</span>
+                    </div>
+                    <div class="print-sig-col">
+                        <div class="print-sig-line"></div>
+                        <strong>Jessy Sandoval</strong><br>
+                        <span>Founder & Lead Planner</span>
                     </div>
                 </div>
             </div>
@@ -1568,7 +1669,7 @@
                 <div class="header-info">
                     <div class="header-main">
                         <h2>Gran Evento Único: Bautizo + Primer Añito</h2>
-                        <p>Una magna e inolvidable celebración que fusiona el carácter solemne y emotivo del Bautizo con la alegría colorida del Primer Añito. Todo optimizado bajo un solo esquema de servicio y logística.</p>
+                        <p>Una magna e inolvidable celebración unificada que fusiona el carácter solemne del Bautizo con la alegría del Primer Añito, optimizando la logística del recinto.</p>
                         <span class="badge-event" style="background:var(--gold-accent); color:var(--primary-dark)">Paquete Integrado Especial</span>
                     </div>
                     <div class="summary-boxes">
@@ -1629,7 +1730,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Personal de Barra</strong></td>
-                                <td>Dos barmans profesionales operando simultáneamente para evitar filas y agilizar el servicio de bebidas en dos puntos.</td>
+                                <td>Dos barmans profesionales operando simultáneamente para evitar filas y agilizar el servicio de bebidas en barra.</td>
                                 <td class="align-center">2 personas</td>
                                 <td class="align-right">$500.00</td>
                                 <td class="align-right">$1,000.00</td>
@@ -1664,7 +1765,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Alimentos (Tornamesa)</strong></td>
-                                <td>Deliciosos chilaquiles tradicionales preparados con salsa casera, crema, queso y cebolla, servidos calientes en chafing dishes para recargar energía.</td>
+                                <td>Deliciosos chilaquiles tradicionales preparados con salsa casera, crema, queso y cebolla, servidos calientes en chafing dishes.</td>
                                 <td class="align-center">120 porc.</td>
                                 <td class="align-right">$39.00</td>
                                 <td class="align-right">$4,680.00</td>
@@ -1680,36 +1781,34 @@
                         $16,980.00<sup>MXN</sup>
                     </div>
                     <div class="price-label" style="color: var(--gold-accent);">Precio Especial por Evento Unificado</div>
-                    
-                    <div class="price-details-grid">
-                        <div class="price-detail-item">
-                            <i class="fas fa-check-circle"></i>
-                            <span>Montaje completo para 200 personas y tornamesa para 120 personas.</span>
-                        </div>
-                        <div class="price-detail-item">
-                            <i class="fas fa-percentage"></i>
-                            <span>Esquema logístico optimizado en un solo día y recinto.</span>
-                        </div>
-                        <div class="price-detail-item">
-                            <i class="fas fa-user-shield"></i>
-                            <span>Coordinación ejecutiva en sitio por Richard & Jessy Sandoval.</span>
-                        </div>
-                    </div>
-                    
                     <div class="price-note">
                         * Precios Netos • IVA aplicable solo en caso de facturación oficial. Validez: 15 días.
+                    </div>
+                </div>
+
+                <!-- Firmas para Impresión -->
+                <div class="print-signatures">
+                    <div class="print-sig-col">
+                        <div class="print-sig-line"></div>
+                        <strong>Richard Hernández</strong><br>
+                        <span>Director Creativo & Planner</span>
+                    </div>
+                    <div class="print-sig-col">
+                        <div class="print-sig-line"></div>
+                        <strong>Jessy Sandoval</strong><br>
+                        <span>Founder & Lead Planner</span>
                     </div>
                 </div>
             </div>
 
             <!-- ════════════════════════════════════════════════════════ -->
-            <!-- ══ GALERÍA E INCLUSIONES VISUALES (COMÚN) ══════════════ -->
+            <!-- ══ GALERÍA E INCLUSIONES VISUALES (PANTALLA) ═══════════ -->
             <!-- ════════════════════════════════════════════════════════ -->
             <h3 class="section-title"><i class="fas fa-magic"></i> Detalles Visuales del Servicio</h3>
             <div class="includes-grid">
                 <div class="include-item">
                     <div class="include-img-container">
-                        <img class="include-img" src="../image_bank/cuberteria_fina.jpg" alt="Vajilla y loza básica">
+                        <img class="include-img" src="assets/images/cuberteria.webp" alt="Vajilla y loza básica" onerror="this.src='assets/images/primaveralogo.jpg'">
                     </div>
                     <div class="include-content">
                         <h4><i class="fas fa-utensils"></i> Vajilla & Losa Fina</h4>
@@ -1718,7 +1817,7 @@
                 </div>
                 <div class="include-item">
                     <div class="include-img-container">
-                        <img class="include-img" src="../image_bank/cristaleria.jpg" alt="Servicio y cristalería">
+                        <img class="include-img" src="assets/images/cristaleria.webp" alt="Servicio y cristalería" onerror="this.src='assets/images/primaveralogo.jpg'">
                     </div>
                     <div class="include-content">
                         <h4><i class="fas fa-glass-martini-alt"></i> Personal de Barra</h4>
@@ -1727,20 +1826,20 @@
                 </div>
                 <div class="include-item">
                     <div class="include-img-container">
-                        <img class="include-img" src="../image_bank/mesa_campirana_6.jpg" alt="Mantelería beige y rosa palo">
+                        <img class="include-img" src="assets/images/manteleria.webp" alt="Mantelería beige y rosa palo" onerror="this.src='assets/images/primaveralogo.jpg'">
                     </div>
                     <div class="include-content">
                         <h4><i class="fas fa-scroll"></i> Mantelería Beige & Caminos Rosa</h4>
-                        <p>Combinación cromática fina y delicada en linos seleccionados, planchados y presentados para el evento.</p>
+                        <p>Combinación cromática fina y delicada en linos seleccionados, planchados y presentados para el festejo.</p>
                     </div>
                 </div>
                 <div class="include-item">
                     <div class="include-img-container">
-                        <img class="include-img" src="../image_bank/menu.png" alt="Chilaquiles tornamesa">
+                        <img class="include-img" src="assets/images/vajilla.webp" alt="Chilaquiles tornamesa" onerror="this.src='assets/images/primaveralogo.jpg'">
                     </div>
                     <div class="include-content">
                         <h4><i class="fas fa-hotdog"></i> Chilaquiles en Tornamesa</h4>
-                        <p>Porciones abundantes y calientes de chilaquiles servidos a tus invitados para mantener la energía en alto.</p>
+                        <p>Porciones abundantes y calientes de chilaquiles tradicionales servidos a tus invitados para mantener la energía en alto.</p>
                     </div>
                 </div>
             </div>
@@ -1752,7 +1851,7 @@
                 
                 <div class="complementos-grid">
                     <div class="complemento-card">
-                        <img class="complemento-img" src="../image_bank/fotografia_1.jpg" alt="Fotografía y Video">
+                        <img class="complemento-img" src="assets/images/hero.png" alt="Fotografía y Video" onerror="this.src='assets/images/primaveralogo.jpg'">
                         <div class="complemento-body">
                             <div>
                                 <h4><i class="fas fa-camera"></i> Cobertura Fotográfica & Video</h4>
@@ -1762,7 +1861,7 @@
                         </div>
                     </div>
                     <div class="complemento-card">
-                        <img class="complemento-img" src="../image_bank/magazine_photo_booth.jpg" alt="Invitación Digital">
+                        <img class="complemento-img" src="assets/images/letras_gigantes.webp" alt="Invitación Digital" onerror="this.src='assets/images/primaveralogo.jpg'">
                         <div class="complemento-body">
                             <div>
                                 <h4><i class="fas fa-envelope-open-text"></i> Invitación Digital Premium</h4>
@@ -1779,19 +1878,19 @@
                 <h3 class="section-title"><i class="fas fa-star"></i> Primavera Experiencias</h3>
                 <div class="pub-grid">
                     <div class="pub-card">
-                        <img src="../assets/images/primaveralogo.jpg" alt="Bodas de Ensueño" onerror="this.src='https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=400'">
+                        <img src="assets/images/expo.png" alt="Bodas de Ensueño" onerror="this.src='assets/images/primaveralogo.jpg'">
                         <div class="pub-card-overlay"><span>Bodas de Ensueño</span></div>
                     </div>
                     <div class="pub-card">
-                        <img src="../assets/images/primaveralogo.jpg" alt="XV Años Mágicos" onerror="this.src='https://images.unsplash.com/photo-1549417229-aa67d3263c09?auto=format&fit=crop&q=80&w=400'">
+                        <img src="assets/images/presidente.png" alt="XV Años Mágicos" onerror="this.src='assets/images/primaveralogo.jpg'">
                         <div class="pub-card-overlay"><span>XV Años Premium</span></div>
                     </div>
                     <div class="pub-card">
-                        <img src="../assets/images/primaveralogo.jpg" alt="Graduaciones" onerror="this.src='https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=400'">
+                        <img src="assets/images/expo.png" alt="Graduaciones" onerror="this.src='assets/images/primaveralogo.jpg'">
                         <div class="pub-card-overlay"><span>Graduaciones Especiales</span></div>
                     </div>
                     <div class="pub-card">
-                        <img src="../assets/images/primaveralogo.jpg" alt="Wedding Planning" onerror="this.src='https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=400'">
+                        <img src="assets/images/presidente.png" alt="Wedding Planning" onerror="this.src='assets/images/primaveralogo.jpg'">
                         <div class="pub-card-overlay"><span>Planeación Creativa</span></div>
                     </div>
                 </div>
@@ -1812,8 +1911,8 @@
 
             <!-- ══ ACCIONES DE PDF / IMPRESIÓN ══ -->
             <div class="pdf-section">
-                <p>¿Deseas una versión digital estática para impresión o archivo? Puedes guardar la opción activa actualmente como PDF.</p>
-                <button class="btn-pdf" onclick="window.print()"><i class="fas fa-file-pdf"></i> Guardar Opción Activa en PDF</button>
+                <p>¿Deseas una versión física de las cotizaciones? Al presionar imprimir, se generará una cotización limpia y sencilla, con todo el desglose completo para cada una de las 3 opciones (Bautizo, Añito y Paquete) en hojas independientes, listas para guardar en PDF.</p>
+                <button class="btn-pdf" onclick="window.print()"><i class="fas fa-file-pdf"></i> Imprimir Propuestas Completas en PDF</button>
             </div>
 
             <!-- ══ CONDICIONES DE PAGO Y NOTAS ══ -->
@@ -1842,7 +1941,7 @@
     <!-- ══ FOOTER CORPORATIVO ══ -->
     <footer>
         <div class="footer-container">
-            <img class="footer-logo" src="../assets/images/primaveralogo.jpg" alt="Primavera Events Group" onerror="this.src='https://primaveraeventsgroup.com/wp-content/uploads/2024/02/cropped-logo-primavera.png'">
+            <img class="footer-logo" src="assets/images/primaveralogo.jpg" alt="Primavera Events Group" onerror="this.src='https://primaveraeventsgroup.com/wp-content/uploads/2024/02/cropped-logo-primavera.png'">
             <h3>Primavera Events Group</h3>
             <p>El Arte de Servir • Cuernavaca, Morelos, México</p>
             <p><a href="mailto:contacto@primaveraeventsgroup.com">contacto@primaveraeventsgroup.com</a> | Tel: +52 777 458 7923</p>
@@ -1897,9 +1996,9 @@
             }
         }
 
-        // Cambio de pestañas
+        // Cambio de pestañas (solo afecta a la navegación en web)
         function switchTab(evt, tabId) {
-            // Ocultar todos los desgloses
+            // Ocultar todos los desgloses en web
             const contents = document.querySelectorAll('.tab-content');
             contents.forEach(content => {
                 content.classList.remove('active');
@@ -1912,7 +2011,8 @@
             });
 
             // Mostrar el desglose activo y activar botón
-            document.getElementById(tabId).classList.add('active');
+            const activeTab = document.getElementById(tabId);
+            activeTab.classList.add('active');
             evt.currentTarget.classList.add('active');
 
             // Scroll suave hacia la sección de la pestaña
