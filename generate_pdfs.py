@@ -1,7 +1,7 @@
 import os
 import datetime
 from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, Image, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, Image, PageBreak
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas
@@ -61,23 +61,23 @@ def get_styles():
     LGRAY = colors.HexColor('#F8F6F4')
 
     title = ParagraphStyle('title', parent=base['Normal'],
-        fontName='Helvetica-Bold', fontSize=20, leading=24,
+        fontName='Helvetica-Bold', fontSize=18, leading=22,
         textColor=PINK, spaceAfter=2)
     subtitle = ParagraphStyle('subtitle', parent=base['Normal'],
-        fontName='Helvetica-Bold', fontSize=10, leading=12,
+        fontName='Helvetica-Bold', fontSize=9.5, leading=11,
         textColor=GOLD, spaceAfter=4)
     heading = ParagraphStyle('heading', parent=base['Normal'],
         fontName='Helvetica-Bold', fontSize=12, leading=15,
-        textColor=DARK, spaceBefore=12, spaceAfter=6)
+        textColor=DARK, spaceBefore=10, spaceAfter=6)
     body = ParagraphStyle('body', parent=base['Normal'],
-        fontName='Helvetica', fontSize=9, leading=12, textColor=DARK)
+        fontName='Helvetica', fontSize=9, leading=12.5, textColor=DARK)
     body_bold = ParagraphStyle('body_bold', parent=body, fontName='Helvetica-Bold')
     meta = ParagraphStyle('meta', parent=base['Normal'],
         fontName='Helvetica', fontSize=8, leading=11, textColor=GRAY)
     th = ParagraphStyle('th', parent=base['Normal'],
         fontName='Helvetica-Bold', fontSize=8.5, leading=10, textColor=colors.white)
     td = ParagraphStyle('td', parent=base['Normal'],
-        fontName='Helvetica', fontSize=8.5, leading=11, textColor=DARK)
+        fontName='Helvetica', fontSize=8.5, leading=11.5, textColor=DARK)
     td_bold = ParagraphStyle('td_bold', parent=td, fontName='Helvetica-Bold')
     phrase = ParagraphStyle('phrase', parent=base['Normal'],
         fontName='Helvetica-Oblique', fontSize=9.5, leading=13,
@@ -90,7 +90,7 @@ def get_styles():
                 PINK=PINK, GOLD=GOLD, DARK=DARK, GRAY=GRAY, LGRAY=LGRAY)
 
 # ── Creador de Encabezado ─────────────────────────────────────
-def build_header(story, s, event_type, location, notes=""):
+def build_header(story, s, format_type):
     titles_col = [
         Paragraph("COTIZACIÓN DE SERVICIOS", s['title']),
         Paragraph("PRIMAVERA EVENTS GROUP  —  EL ARTE DE SERVIR", s['subtitle']),
@@ -115,23 +115,23 @@ def build_header(story, s, event_type, location, notes=""):
     
     meta_l = [
         Paragraph("<b>Dirigido a:</b> Richard Hernández &amp; Jessica Sandoval", s['body']),
-        Paragraph(f"<b>Tipo de Evento:</b> {event_type}", s['body']),
-        Paragraph(f"<b>Ubicación:</b> {location}", s['body']),
+        Paragraph("<b>Evento:</b> Bautizo y Primer Año (Unificado)", s['body']),
+        Paragraph("<b>Ubicación:</b> Centro de Convenciones Presidente (Av. Defensa Nacional #8, Cuernavaca)", s['body']),
+        Paragraph(f"<b>Presentación:</b> {format_type}", s['body_bold']),
     ]
-    if notes:
-        meta_l.append(Paragraph(f"<b>Notas:</b> {notes}", s['body']))
 
     meta_r = [
         Paragraph(f"<b>Fecha de Emisión:</b> {today.strftime('%d / %m / %Y')}", s['body']),
         Paragraph(f"<b>Validez de Cotización:</b> {valid.strftime('%d / %m / %Y')} (15 días)", s['body']),
         Paragraph("<b>Coordinadores:</b> Richard Hernández &amp; Jessy Sandoval", s['body']),
+        Paragraph("<b>Capacidad:</b> 200 Px (Tornamesa 120 Px)", s['body_bold']),
     ]
     
     rows = [[meta_l[i] if i < len(meta_l) else Paragraph("", s['body']),
              meta_r[i] if i < len(meta_r) else Paragraph("", s['body'])]
             for i in range(max(len(meta_l), len(meta_r)))]
             
-    mt = Table(rows, colWidths=[270, 270])
+    mt = Table(rows, colWidths=[275, 265])
     mt.setStyle(TableStyle([
         ('VALIGN', (0,0), (-1,-1), 'TOP'),
         ('BOTTOMPADDING', (0,0), (-1,-1), 3),
@@ -140,9 +140,9 @@ def build_header(story, s, event_type, location, notes=""):
         ('RIGHTPADDING',  (0,0), (-1,-1), 0),
     ]))
     story.append(mt)
-    story.append(Spacer(1, 10))
+    story.append(Spacer(1, 8))
 
-# ── Creador de Tabla de Conceptos ─────────────────────────────
+# ── Creador de Tabla de Conceptos (Versión 1: Desglosada) ──────
 def build_items_table(story, s, rows):
     headers = [
         Paragraph("Concepto",                      s['th']),
@@ -179,18 +179,46 @@ def build_items_table(story, s, rows):
         ('ALIGN',        (3,0), (4,-1), 'RIGHT'),
     ] + row_colors))
     story.append(tbl)
-    story.append(Spacer(1, 10))
 
-# ── Totales y Firmas ──────────────────────────────────────────
-def build_totals_and_sig(story, s, total_val, is_package=False):
+# ── Creador de Redacción Comercial (Versión 2: Paquete) ────────
+def build_package_desc(story, s):
+    desc_style = ParagraphStyle('desc', parent=s['body'], fontSize=9, leading=13.5, spaceAfter=2)
+    
+    package_elements = [
+        ("Servicio Operativo y de Barra", "Cuerpo de 10 meseros profesionales uniformados y 2 personas dedicadas a barra profesional, encargados del montaje de mesas, atención fluida de mezcladores/alimentos durante 5 horas y desmontaje del evento."),
+        ("Montaje y Lencería", "Vestido elegante de 20 mesas con mantelería de tela fina en tono beige de gala y caminos de mesa decorativos en tono rosa palo coordinados."),
+        ("Loza Completa", "Montaje básico por cada uno de los 200 invitados, el cual incluye plato ancho, cubertería fina (tenedor y cuchillo de acero inoxidable), vaso cubero de vidrio y servilleta de tela de gala."),
+        ("Alimentos (Tornamesa)", "Servicio de tornafiesta al cierre del evento consistente en 120 porciones calientes de chilaquiles tradicionales preparados con crema, queso y cebolla servidos en chafing dishes.")
+    ]
+    
+    for title, text in package_elements:
+        p_title = Paragraph(f"<b>• {title}</b>", s['body_bold'])
+        p_text = Paragraph(text, desc_style)
+        
+        # Tarjeta visual con fondo rosa claro
+        tbl = Table([[p_title], [p_text]], colWidths=[540])
+        tbl.setStyle(TableStyle([
+            ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#FFF5F6')),
+            ('VALIGN', (0,0), (-1,-1), 'TOP'),
+            ('LEFTPADDING', (0,0), (-1,-1), 12),
+            ('RIGHTPADDING', (0,0), (-1,-1), 12),
+            ('TOPPADDING', (0,0), (-1,-1), 6),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 6),
+            ('BOX', (0,0), (-1,-1), 0.5, colors.HexColor('#EFE7E1')),
+        ]))
+        story.append(tbl)
+        story.append(Spacer(1, 6))
+
+# ── Totales y Condiciones ─────────────────────────────────────
+def build_totals_and_sig(story, s, total_val):
     iva = total_val * 0.16
     
     conds = (
         "<b>Condiciones y Notas Comerciales:</b><br/>"
-        "• 50% de anticipo para formalizar y bloquear la fecha del 3 de octubre.<br/>"
-        "• 50% restante a liquidar un día antes del evento.<br/>"
-        "• Precios netos · IVA del 16% aplica sólo en caso de factura oficial.<br/>"
-        "• El reparto 50/50 de invitados y recursos es un supuesto provisional, sujeto a ajuste según confirmación final del desglose real por festejo (sin alterar el total del paquete)."
+        "• 50% de anticipo para formalizar la reservación de la fecha.<br/>"
+        "• 50% restante a liquidar un día antes de la realización del evento.<br/>"
+        "• Precios netos · IVA del 16% aplica sólo en caso de requerir factura oficial.<br/>"
+        "• Cotización garantizada y válida por un periodo de 15 días a partir de su emisión."
     )
     
     totals_right = Table([
@@ -215,7 +243,7 @@ def build_totals_and_sig(story, s, total_val, is_package=False):
         ('TOPPADDING',    (0,0), (-1,-1), 5),
     ]))
     story.append(tot_outer)
-    story.append(Spacer(1, 30))
+    story.append(Spacer(1, 24))
 
     # Signatures
     sig_data = [[
@@ -225,85 +253,122 @@ def build_totals_and_sig(story, s, total_val, is_package=False):
     sig_tbl = Table(sig_data, colWidths=[270, 270])
     sig_tbl.setStyle(TableStyle([
         ('VALIGN', (0,0), (-1,-1), 'TOP'),
-        ('TOPPADDING', (0,0), (-1,-1), 10)
+        ('TOPPADDING', (0,0), (-1,-1), 8)
     ]))
     story.append(sig_tbl)
-    story.append(Spacer(1, 15))
+    story.append(Spacer(1, 12))
     
     story.append(Paragraph("«Hacemos de tu celebración un recuerdo eterno. El arte de servir, hecho realidad.»", s['phrase']))
 
-# ── Generador de PDFs ─────────────────────────────────────────
-def generate_pdf(filename, event_type, total_val, rows):
-    # Generar en subcarpeta del proyecto
-    if not os.path.exists(project_dir):
-        os.makedirs(project_dir)
+# ── Generador General de PDFs ─────────────────────────────────
+def build_pdf_document(filename, version_mode):
+    # Definir rutas
     ws_path = os.path.join(project_dir, filename)
-    
-    # Generar en carpeta de artefactos
-    if not os.path.exists(artifact_dir):
-        os.makedirs(artifact_dir)
     art_path = os.path.join(artifact_dir, filename)
     
-    # Compilar para ambas ubicaciones
     for path in [ws_path, art_path]:
         doc = SimpleDocTemplate(path, pagesize=letter,
             leftMargin=36, rightMargin=36, topMargin=55, bottomMargin=68)
         s = get_styles()
         story = []
         
-        # Header
-        build_header(story, s, event_type, "Centro de Convenciones Presidente (Av. Defensa Nacional #8, Cuernavaca)")
-        story.append(Spacer(1, 5))
-        
-        # Title of section
-        story.append(Paragraph("Detalle de Servicios Cotizados", s['heading']))
-        story.append(HRFlowable(width="100%", thickness=1, color=s['GOLD'], spaceAfter=10))
-        
-        # Table of items
-        build_items_table(story, s, rows)
-        story.append(Spacer(1, 5))
-        
-        # Totals and sign
-        build_totals_and_sig(story, s, total_val, is_package=("paquete" in filename.lower()))
-        
+        if version_mode == "desglosada":
+            build_header(story, s, "Versión Desglosada (Individual por Rubro)")
+            story.append(Spacer(1, 4))
+            story.append(Paragraph("Detalle de Servicios Cotizados", s['heading']))
+            story.append(HRFlowable(width="100%", thickness=1, color=s['GOLD'], spaceAfter=8))
+            build_items_table(story, s, items_desglose)
+            story.append(Spacer(1, 6))
+            build_totals_and_sig(story, s, 15580.0)
+            
+        elif version_mode == "paquete":
+            build_header(story, s, "Versión en Paquete (Inversión Unificada)")
+            story.append(Spacer(1, 4))
+            story.append(Paragraph("Especificaciones del Paquete Todo Incluido", s['heading']))
+            story.append(HRFlowable(width="100%", thickness=1, color=s['GOLD'], spaceAfter=8))
+            build_package_desc(story, s)
+            story.append(Spacer(1, 6))
+            build_totals_and_sig(story, s, 15580.0)
+            
+        elif version_mode == "consolidada":
+            # Página 1: Versión Desglosada
+            build_header(story, s, "Versión Desglosada (Individual por Rubro)")
+            story.append(Spacer(1, 4))
+            story.append(Paragraph("Detalle de Servicios Cotizados", s['heading']))
+            story.append(HRFlowable(width="100%", thickness=1, color=s['GOLD'], spaceAfter=8))
+            build_items_table(story, s, items_desglose)
+            story.append(Spacer(1, 6))
+            build_totals_and_sig(story, s, 15580.0)
+            
+            # Salto de página
+            story.append(PageBreak())
+            
+            # Página 2: Versión en Paquete
+            build_header(story, s, "Versión en Paquete (Inversión Unificada)")
+            story.append(Spacer(1, 4))
+            story.append(Paragraph("Especificaciones del Paquete Todo Incluido", s['heading']))
+            story.append(HRFlowable(width="100%", thickness=1, color=s['GOLD'], spaceAfter=8))
+            build_package_desc(story, s)
+            story.append(Spacer(1, 6))
+            build_totals_and_sig(story, s, 15580.0)
+            
         doc.build(story, canvasmaker=BrandedCanvas)
-    
-    print(f"Cotización compilada exitosamente: {filename}")
+    print(f"Archivo compilado en local y artefactos: {filename}")
 
-# ── Datos de los Eventos ──────────────────────────────────────
-items_bautizo = [
-    {"concepto": "Meseros", "cant": "5 personas", "unit": 500.0, "total": 2500.0, "descripcion": "Meseros uniformados para la atención de mesas y servicio de bebidas y alimentos (5 horas)."},
-    {"concepto": "Personal de Barra", "cant": "1 persona", "unit": 500.0, "total": 500.0, "descripcion": "Personal de barra calificado para la preparación de mezcladores y refresco."},
-    {"concepto": "Vajilla / Losa Básica", "cant": "100 juegos", "unit": 15.0, "total": 1500.0, "descripcion": "Montaje básico que incluye tenedor, cuchillo, plato ancho, vaso cubero y servilleta de tela."},
-    {"concepto": "Servilleta Extra", "cant": "100 pzas", "unit": 7.0, "total": 700.0, "descripcion": "Servilletas de tela adicionales en tono coordinado para mesa y reposiciones."},
-    {"concepto": "Mantel Beige", "cant": "10 pzas", "unit": 70.0, "total": 700.0, "descripcion": "Mantel de tela fina en tono beige de gala a la medida de la mesa."},
-    {"concepto": "Camino Rosa Palo", "cant": "10 pzas", "unit": 25.0, "total": 250.0, "descripcion": "Camino decorativo de mesa en tela suave tono rosa palo."},
-    {"concepto": "Alimentos (Tornamesa)", "cant": "60 porciones", "unit": 39.0, "total": 2340.0, "descripcion": "Porciones calientes de chilaquiles tradicionales preparados con crema, queso y cebolla."}
+# ── Datos de la Cotización Unificada ─────────────────────────
+items_desglose = [
+    {
+        "concepto": "Meseros",
+        "cant": "10 personas",
+        "unit": 500.0,
+        "total": 5000.0,
+        "descripcion": "Personal de meseros uniformados y capacitados para el servicio y atención de los comensales (5 horas)."
+    },
+    {
+        "concepto": "Personal de Barra",
+        "cant": "2 personas",
+        "unit": 500.0,
+        "total": 1000.0,
+        "descripcion": "Barmans profesionales encargados de la preparación y despacho ágil de mezcladores y bebidas."
+    },
+    {
+        "concepto": "Vajilla / Losa Básica",
+        "cant": "200 juegos",
+        "unit": 15.0,
+        "total": 3000.0,
+        "descripcion": "Montaje básico elegante por invitado (tenedor, cuchillo, plato ancho, vaso cubero, servilleta de tela)."
+    },
+    {
+        "concepto": "Manteles Beige",
+        "cant": "20 pzas",
+        "unit": 70.0,
+        "total": 1400.0,
+        "descripcion": "Manteles de tela fina en tono beige de gala a la medida de la mesa."
+    },
+    {
+        "concepto": "Caminos Rosa Palo",
+        "cant": "20 pzas",
+        "unit": 25.0,
+        "total": 500.0,
+        "descripcion": "Caminos decorativos de mesa en tela suave tono rosa palo."
+    },
+    {
+        "concepto": "Alimentos (Tornamesa)",
+        "cant": "120 porciones",
+        "unit": 39.0,
+        "total": 4680.0,
+        "descripcion": "Porciones calientes de chilaquiles tradicionales preparados con crema, queso y cebolla."
+    }
 ]
 
-items_anito = [
-    {"concepto": "Meseros", "cant": "5 personas", "unit": 500.0, "total": 2500.0, "descripcion": "Meseros uniformados para la atención de mesas y servicio de bebidas y alimentos (5 horas)."},
-    {"concepto": "Personal de Barra", "cant": "1 persona", "unit": 500.0, "total": 500.0, "descripcion": "Personal de barra calificado para la preparación de mezcladores y refresco."},
-    {"concepto": "Vajilla / Losa Básica", "cant": "100 juegos", "unit": 15.0, "total": 1500.0, "descripcion": "Montaje básico que incluye tenedor, cuchillo, plato ancho, vaso cubero y servilleta de tela."},
-    {"concepto": "Servilleta Extra", "cant": "100 pzas", "unit": 7.0, "total": 700.0, "descripcion": "Servilletas de tela adicionales en tono coordinado para mesa y reposiciones."},
-    {"concepto": "Mantel Beige", "cant": "10 pzas", "unit": 70.0, "total": 700.0, "descripcion": "Mantel de tela fina en tono beige de gala a la medida de la mesa."},
-    {"concepto": "Camino Rosa Palo", "cant": "10 pzas", "unit": 25.0, "total": 250.0, "descripcion": "Camino decorativo de mesa en tela suave tono rosa palo."},
-    {"concepto": "Alimentos (Tornamesa)", "cant": "60 porciones", "unit": 39.0, "total": 2340.0, "descripcion": "Porciones calientes de chilaquiles tradicionales preparados con crema, queso y cebolla."}
-]
-
-items_paquete = [
-    {"concepto": "Meseros", "cant": "10 personas", "unit": 500.0, "total": 5000.0, "descripcion": "Meseros uniformados para la atención coordinada de mesas y servicio (5 horas)."},
-    {"concepto": "Personal de Barra", "cant": "2 personas", "unit": 500.0, "total": 1000.0, "descripcion": "Barmans profesionales para la preparación ágil de bebidas en barra doble."},
-    {"concepto": "Vajilla / Losa Básica", "cant": "200 juegos", "unit": 15.0, "total": 3000.0, "descripcion": "Montaje básico que incluye tenedor, cuchillo, plato ancho, vaso cubero y servilleta de tela."},
-    {"concepto": "Servilleta Extra", "cant": "200 pzas", "unit": 7.0, "total": 1400.0, "descripcion": "Servilletas de tela adicionales en tono coordinado para mesas y reposiciones."},
-    {"concepto": "Mantel Beige", "cant": "20 pzas", "unit": 70.0, "total": 1400.0, "descripcion": "Mantel de tela fina en tono beige de gala a la medida de la mesa."},
-    {"concepto": "Camino Rosa Palo", "cant": "20 pzas", "unit": 25.0, "total": 500.0, "descripcion": "Camino decorativo de mesa en tela suave tono rosa palo."},
-    {"concepto": "Alimentos (Tornamesa)", "cant": "120 porciones", "unit": 39.0, "total": 4680.0, "descripcion": "Porciones calientes de chilaquiles tradicionales servidos en chafing dishes."}
-]
-
-# ── Ejecución de Compilación ─────────────────────────────────
+# ── Ejecución de la Compilación ──────────────────────────────
 if __name__ == '__main__':
-    generate_pdf("cotizacion_bautizo.pdf", "Bautizo (100 personas)", 8490.0, items_bautizo)
-    generate_pdf("cotizacion_anito.pdf", "Primer Añito (100 personas)", 8490.0, items_anito)
-    generate_pdf("cotizacion_paquete.pdf", "Bautizo + Primer Añito (200 personas)", 16980.0, items_paquete)
-    print("Todos los PDFs se compilaron exitosamente en local y en la carpeta de artefactos.")
+    # Crear carpetas si no existen
+    for d in [project_dir, artifact_dir]:
+        if not os.path.exists(d):
+            os.makedirs(d)
+            
+    build_pdf_document("cotizacion_desglosada.pdf", "desglosada")
+    build_pdf_document("cotizacion_paquete.pdf", "paquete")
+    build_pdf_document("cotizacion_consolidada.pdf", "consolidada")
+    print("Fase 1 completada con éxito. Todos los PDFs del nuevo presupuesto están en línea.")
